@@ -1,5 +1,3 @@
-//DONE
-
 import 'package:flutter/material.dart';
 
 import 'community_chat_screen.dart';
@@ -7,198 +5,260 @@ import 'community_comment_screen.dart';
 import 'create_post_screen.dart';
 import 'my_posts_screen.dart';
 
-class EventCommunityScreen extends StatelessWidget {
+class EventCommunityScreen extends StatefulWidget {
   const EventCommunityScreen({super.key});
+
+  @override
+  State<EventCommunityScreen> createState() => _EventCommunityScreenState();
+}
+
+class _EventCommunityScreenState extends State<EventCommunityScreen> {
+  int selectedFilter = 0;
+  bool isLiked = false;
+  int likeCount = 10;
+
+  final filters = ["Tất cả", "Biển", "Lọc nước"];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(32),
-          children: [
-            // HEADER
-            Row(
-              children: [
-                GestureDetector(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const MyPostsScreen()),
-                    );
-                  },
-                  child: const CircleAvatar(),
-                ),
-                const SizedBox(width: 8),
+      backgroundColor: const Color(0xFFF4F6FA),
 
-                Expanded(
-                  child: GestureDetector(
+      body: SafeArea(
+        child: Column(
+          children: [
+            // ===== HEADER =====
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFF2D8CF0), Color(0xFF5AA9FF)],
+                ),
+              ),
+              child: Row(
+                children: [
+                  // 🔥 BACK BUTTON
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                    onPressed: () {
+                      Navigator.pop(context); // quay về màn trước
+                    },
+                  ),
+
+                  // 👉 avatar
+                  GestureDetector(
                     onTap: () {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => const CreatePostScreen(),
+                          builder: (_) => const MyPostsScreen(),
                         ),
                       );
                     },
-                    child: Container(
-                      height: 45,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.black26),
-                      ),
-                      child: const Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              "Đăng bài viết cộng đồng ...",
-                              style: TextStyle(color: Colors.grey),
-                            ),
+                    child: const CircleAvatar(
+                      backgroundColor: Colors.white,
+                      child: Icon(Icons.person, color: Colors.blue),
+                    ),
+                  ),
+
+                  const SizedBox(width: 10),
+
+                  // 👉 input post
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const CreatePostScreen(),
                           ),
-                          Icon(Icons.image_outlined),
-                        ],
+                        );
+                      },
+                      child: Container(
+                        height: 40,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        alignment: Alignment.centerLeft,
+                        child: const Text(
+                          "Bạn đang nghĩ gì?",
+                          style: TextStyle(color: Colors.grey),
+                        ),
                       ),
                     ),
                   ),
-                ),
 
-                const SizedBox(width: 8),
-                GestureDetector(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const CommunityChatScreen(),
-                      ),
-                    );
-                  },
-                  child: const CircleAvatar(
-                    backgroundColor: Color.fromARGB(255, 187, 187, 187),
-                    child: Icon(Icons.chat_bubble_outline, color: Colors.white),
+                  const SizedBox(width: 10),
+
+                  // 👉 chat
+                  IconButton(
+                    icon: const Icon(Icons.chat, color: Colors.white),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const CommunityChatScreen(),
+                        ),
+                      );
+                    },
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
 
-            const SizedBox(height: 52),
+            const SizedBox(height: 10),
 
-            // FILTER
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: const [
-                _FilterBtn("Tất cả", true),
-                _FilterBtn("Biển", false),
-                _FilterBtn("Lọc nước", false),
-              ],
+            // ===== FILTER =====
+            SizedBox(
+              height: 40,
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: filters.length,
+                itemBuilder: (_, index) {
+                  final active = selectedFilter == index;
+                  return GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        selectedFilter = index;
+                      });
+                    },
+                    child: Container(
+                      margin: const EdgeInsets.only(right: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: active ? Colors.blue : Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        filters[index],
+                        style: TextStyle(
+                          color: active ? Colors.white : Colors.black,
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
             ),
 
-            const SizedBox(height: 12),
-            const Divider(),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
 
-            // POST
-            _postCard(context),
+            // ===== LIST =====
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [_postCard(context)],
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  // FIX: truyền context vào
   Widget _postCard(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.black26),
         color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(blurRadius: 10, color: Colors.black.withOpacity(0.05)),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const CircleAvatar(),
-              const SizedBox(width: 8),
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "0812345xxx",
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  Text(
-                    "Quận Hải Châu, Đà Nẵng",
-                    style: TextStyle(fontSize: 12, color: Colors.grey),
-                  ),
-                ],
-              ),
-              const Spacer(),
-              GestureDetector(
-                onTap: () {
-                  _showShareSheet(context);
-                },
-                child: const Icon(Icons.more_vert),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 10),
-
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: Colors.blue,
-              borderRadius: BorderRadius.circular(20),
+          // ===== USER =====
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                const CircleAvatar(),
+                const SizedBox(width: 10),
+                const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "0812345xxx",
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    Text(
+                      "Đà Nẵng",
+                      style: TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
+                  ],
+                ),
+                const Spacer(),
+                IconButton(
+                  icon: const Icon(Icons.more_vert),
+                  onPressed: () => _showShareSheet(context),
+                ),
+              ],
             ),
-            child: const Text("Biển", style: TextStyle(color: Colors.white)),
           ),
 
-          const SizedBox(height: 10),
-
-          const Text(
-            "Hãy Cùng Bảo Vệ Đại Dương - Nói Không Với Rác Thải Biển!",
+          // ===== CONTENT =====
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 12),
+            child: Text(
+              "Hãy Cùng Bảo Vệ Đại Dương 🌊",
+              style: TextStyle(fontSize: 16),
+            ),
           ),
 
           const SizedBox(height: 10),
 
           ClipRRect(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(12),
             child: Image.asset(
               'assets/images/community.png',
-              height: 280,
+              height: 220,
               width: double.infinity,
               fit: BoxFit.cover,
             ),
           ),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: 10),
 
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [Text("10 vote"), Text("10 comment")],
+          // ===== STATS =====
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text("$likeCount lượt thích"),
+                const Text("10 bình luận"),
+              ],
+            ),
           ),
 
-          const SizedBox(height: 6),
+          const Divider(),
 
+          // ===== ACTION =====
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              const Row(
-                children: [
-                  Icon(Icons.arrow_back_ios, size: 18),
-                  SizedBox(width: 10),
-                  Icon(Icons.arrow_forward_ios, size: 18),
-                ],
+              _actionBtn(
+                icon: isLiked ? Icons.favorite : Icons.favorite_border,
+                text: "Thích",
+                color: isLiked ? Colors.red : Colors.black,
+                onTap: () {
+                  setState(() {
+                    isLiked = !isLiked;
+                    likeCount += isLiked ? 1 : -1;
+                  });
+                },
               ),
-
-              // 👉 chat (có thể dùng sau)
-              const Icon(Icons.chat_bubble_outline),
-
-              // 👉 SHARE → chuyển màn
-              GestureDetector(
+              _actionBtn(
+                icon: Icons.comment,
+                text: "Bình luận",
                 onTap: () {
                   Navigator.push(
                     context,
@@ -207,67 +267,57 @@ class EventCommunityScreen extends StatelessWidget {
                     ),
                   );
                 },
-                child: const Icon(Icons.share),
+              ),
+              _actionBtn(
+                icon: Icons.share,
+                text: "Chia sẻ",
+                onTap: () => _showShareSheet(context),
               ),
             ],
           ),
+
+          const SizedBox(height: 10),
         ],
       ),
     );
   }
-}
 
-// FILTER BUTTON
-class _FilterBtn extends StatelessWidget {
-  final String text;
-  final bool active;
-
-  const _FilterBtn(this.text, this.active);
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-      decoration: BoxDecoration(
-        color: active ? Colors.blue : Colors.grey.shade200,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(color: active ? Colors.white : Colors.black),
+  Widget _actionBtn({
+    required IconData icon,
+    required String text,
+    Color color = Colors.black,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: [
+            Icon(icon, color: color, size: 20),
+            const SizedBox(width: 6),
+            Text(text),
+          ],
+        ),
       ),
     );
   }
 }
 
-// FIX: thêm widget _item
-Widget _item(IconData icon, String text) {
-  return ListTile(leading: Icon(icon), title: Text(text), onTap: () {});
-}
-
-// SHARE SHEET
+// ===== SHARE SHEET =====
 void _showShareSheet(BuildContext context) {
   showModalBottomSheet(
     context: context,
-    backgroundColor: Colors.transparent,
-    builder: (_) {
-      return Container(
-        padding: const EdgeInsets.all(16),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _item(Icons.person, "Chia sẻ lên trang cá nhân"),
-            _item(Icons.group_add, "Chia sẻ lên cộng đồng"),
-            _item(Icons.chat, "Gửi qua chat"),
-            _item(Icons.link, "Sao chép liên kết"),
-            _item(Icons.more_horiz, "Khác"),
-          ],
-        ),
-      );
-    },
+    builder: (_) => Container(
+      padding: const EdgeInsets.all(16),
+      child: const Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(leading: Icon(Icons.person), title: Text("Trang cá nhân")),
+          ListTile(leading: Icon(Icons.group), title: Text("Cộng đồng")),
+          ListTile(leading: Icon(Icons.link), title: Text("Copy link")),
+        ],
+      ),
+    ),
   );
 }

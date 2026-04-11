@@ -1,11 +1,9 @@
-//còm 1 chức năng
-
 import 'package:flutter/material.dart';
 import 'package:nguon_nuoc_sach/screens/water_source_review_screen.dart';
 
 import 'list_event_registered_screen.dart';
 import 'trash_screen.dart';
-import 'water_loading_screen.dart'; // ✅ đã có
+import 'water_loading_screen.dart';
 
 class HomeMapScreen extends StatelessWidget {
   const HomeMapScreen({super.key});
@@ -13,66 +11,92 @@ class HomeMapScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
+      backgroundColor: const Color(0xFFF4F6FA),
 
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(
             children: [
-              // 🔥 HEADER
-              ClipRRect(
-                borderRadius: const BorderRadius.only(
-                  bottomLeft: Radius.circular(24),
-                  bottomRight: Radius.circular(24),
-                ),
-                child: Image.asset(
-                  'assets/images/homebanner.png',
-                  width: double.infinity,
-                  height: 240,
-                  fit: BoxFit.cover,
-                ),
+              // ===== HEADER BANNER =====
+              Stack(
+                children: [
+                  ClipRRect(
+                    borderRadius: const BorderRadius.vertical(
+                      bottom: Radius.circular(30),
+                    ),
+                    child: Image.asset(
+                      'assets/images/homebanner.png',
+                      height: 220,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+
+                  Container(
+                    height: 220,
+                    decoration: BoxDecoration(
+                      borderRadius: const BorderRadius.vertical(
+                        bottom: Radius.circular(30),
+                      ),
+                      gradient: LinearGradient(
+                        colors: [
+                          Colors.black.withOpacity(0.4),
+                          Colors.transparent,
+                        ],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                      ),
+                    ),
+                  ),
+
+                  const Positioned(
+                    left: 20,
+                    bottom: 20,
+                    child: Text(
+                      "Smart Water System",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
               ),
 
-              const SizedBox(height: 26),
+              const SizedBox(height: 20),
 
-              // 🔥 USER CARD
+              // ===== USER CARD =====
               Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16),
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: Colors.grey.shade300),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
                       blurRadius: 10,
-                      offset: const Offset(0, 4),
+                      color: Colors.black.withOpacity(0.05),
                     ),
                   ],
                 ),
                 child: Row(
-                  children: [
-                    const CircleAvatar(
-                      radius: 28,
+                  children: const [
+                    CircleAvatar(
+                      radius: 26,
                       backgroundColor: Colors.blue,
-                      child: Icon(Icons.person, color: Colors.white, size: 48),
+                      child: Icon(Icons.person, color: Colors.white),
                     ),
-                    const SizedBox(width: 12),
-
+                    SizedBox(width: 12),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
+                      children: [
                         Text(
-                          "0812345xxx",
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 24,
-                          ),
+                          "User",
+                          style: TextStyle(fontWeight: FontWeight.bold),
                         ),
-                        SizedBox(height: 4),
                         Text(
-                          "0812345678",
+                          "Xin chào 👋",
                           style: TextStyle(color: Colors.grey),
                         ),
                       ],
@@ -81,43 +105,109 @@ class HomeMapScreen extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(height: 18),
+              const SizedBox(height: 20),
 
-              // 🔥 ICON GRID
+              // ===== QUICK ACTION =====
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 36),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _iconBox(Icons.speed, context),
-                    _iconBox(Icons.group, context),
-                    _iconBox(Icons.calendar_today, context),
-                    _iconBox(Icons.credit_card, context),
+                    _quickBtn(Icons.analytics, "Phân tích", () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const WaterSourceReviewScreen(),
+                        ),
+                      );
+                    }),
+                    _quickBtn(Icons.delete, "Rác", () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const TrashScreen()),
+                      );
+                    }),
+                    _quickBtn(Icons.water_drop, "Nước", () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const WaterLoadingScreen(),
+                        ),
+                      );
+                    }),
+                    _quickBtn(Icons.event, "Sự kiện", () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const ListEventRegisteredScreen(),
+                        ),
+                      );
+                    }),
                   ],
                 ),
               ),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
 
-              // 🔥 TITLE
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    "Topics:",
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 28),
+              // ===== AUTOMATION CARD 🔥 =====
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF2D8CF0), Color(0xFF5AA9FF)],
                   ),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.auto_mode, color: Colors.white, size: 36),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Text(
+                        "Bật tự động cảnh báo ô nhiễm nước",
+                        style: TextStyle(color: Colors.white),
+                      ),
+                    ),
+                    Switch(
+                      value: true,
+                      onChanged: (v) {
+                        // TODO: bật/tắt automation
+                      },
+                      activeThumbColor: Colors.white,
+                    ),
+                  ],
                 ),
               ),
 
-              const SizedBox(height: 12),
+              const SizedBox(height: 24),
 
-              // 🔥 TOPIC BUTTONS
-              _topicButton("Rác thải", context),
-              _topicButton("Nước", context), // 👉 đã xử lý bên dưới
+              // ===== TOPIC =====
+              _topicCard(
+                icon: Icons.delete_outline,
+                title: "Quản lý rác thải",
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const TrashScreen()),
+                  );
+                },
+              ),
 
-              const SizedBox(height: 20),
+              _topicCard(
+                icon: Icons.water,
+                title: "Giám sát nguồn nước",
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const WaterLoadingScreen(),
+                    ),
+                  );
+                },
+              ),
+
+              const SizedBox(height: 30),
             ],
           ),
         ),
@@ -125,76 +215,60 @@ class HomeMapScreen extends StatelessWidget {
     );
   }
 
-  // 🔥 ICON BOX
-  Widget _iconBox(IconData icon, BuildContext context) {
+  // ===== QUICK BUTTON =====
+  Widget _quickBtn(IconData icon, String text, VoidCallback onTap) {
     return GestureDetector(
-      onTap: () {
-        // 👉 ICON SPEED
-        if (icon == Icons.speed) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) =>
-                  const WaterSourceReviewScreen(), // hoặc màn bạn muốn
+      onTap: onTap,
+      child: Column(
+        children: [
+          Container(
+            width: 58,
+            height: 58,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 6),
+              ],
             ),
-          );
-        }
-        // 👉 ICON CREDIT CARD (giữ nguyên)
-        else if (icon == Icons.credit_card) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => const ListEventRegisteredScreen(),
-            ),
-          );
-        }
-      },
-      child: Container(
-        width: 65,
-        height: 65,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.grey.shade300),
-          boxShadow: [
-            BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 6),
-          ],
-        ),
-        child: Icon(icon, size: 26),
+            child: Icon(icon, color: Colors.blue),
+          ),
+          const SizedBox(height: 6),
+          Text(text, style: const TextStyle(fontSize: 12)),
+        ],
       ),
     );
   }
 
-  // 🔥 TOPIC BUTTON
-  Widget _topicButton(String text, BuildContext context) {
+  // ===== TOPIC CARD =====
+  Widget _topicCard({
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
+  }) {
     return GestureDetector(
-      onTap: () {
-        if (text == "Rác thải") {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const TrashScreen()),
-          );
-        }
-        // ✅ THÊM MỚI: NƯỚC → LOADING → WATER SCREEN
-        else if (text == "Nước") {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const WaterLoadingScreen()),
-          );
-        }
-      },
+      onTap: onTap,
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        height: 60,
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Colors.grey.shade300),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 6),
+          ],
         ),
-        alignment: Alignment.center,
-        child: Text(
-          text,
-          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+        child: Row(
+          children: [
+            Icon(icon, size: 28, color: Colors.blue),
+            const SizedBox(width: 12),
+            Text(
+              title,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+            ),
+            const Spacer(),
+            const Icon(Icons.arrow_forward_ios, size: 16),
+          ],
         ),
       ),
     );

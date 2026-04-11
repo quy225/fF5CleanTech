@@ -1,5 +1,3 @@
-//DONE
-
 import 'package:flutter/material.dart';
 
 const _kBrown = Color(0xFF7B4A2F);
@@ -13,9 +11,33 @@ class PhoneAuthScreen extends StatefulWidget {
   State<PhoneAuthScreen> createState() => _PhoneAuthScreenState();
 }
 
-class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
-  final _phoneCtrl = TextEditingController(text: '0123344667');
+class _PhoneAuthScreenState extends State<PhoneAuthScreen>
+    with SingleTickerProviderStateMixin {
+  final _phoneCtrl = TextEditingController(text: '');
   bool _accepted = true;
+
+  late AnimationController floatController;
+  late Animation<double> floatAnim;
+
+  @override
+  void initState() {
+    super.initState();
+
+    floatController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    )..repeat(reverse: true);
+
+    floatAnim = Tween<double>(begin: -10, end: 10).animate(
+      CurvedAnimation(parent: floatController, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    floatController.dispose();
+    super.dispose();
+  }
 
   void _submit() {
     widget.onRequestOtp(_phoneCtrl.text);
@@ -25,49 +47,71 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color.fromARGB(255, 255, 255, 255),
+
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           children: [
             const SizedBox(height: 20),
 
-            // 🔥 IMAGE FIGMA
+            // 🌍 FLOATING EARTH
             Center(
-              child: Image.asset(
-                'assets/images/information.png',
-                height: 300,
-                fit: BoxFit.contain,
+              child: AnimatedBuilder(
+                animation: floatAnim,
+                builder: (context, child) {
+                  return Transform.translate(
+                    offset: Offset(0, floatAnim.value),
+                    child: child,
+                  );
+                },
+                child: Image.asset(
+                  'assets/images/information.png',
+                  height: 260,
+                ),
               ),
             ),
 
-            const SizedBox(height: 30),
+            const SizedBox(height: 20),
 
-            const Text('Số điện thoại', style: TextStyle(fontSize: 14)),
+            // TITLE
+            const SizedBox(height: 20),
 
-            const SizedBox(height: 8),
+            const Text(
+              'Số điện thoại',
+              style: TextStyle(fontSize: 13, color: Colors.grey),
+            ),
 
-            // 🔥 INPUT GIỐNG FIGMA (2 PHẦN)
+            const SizedBox(height: 6),
+
+            // 🔥 INPUT ĐẸP HƠN
             Container(
-              height: 52,
+              height: 55,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.black54),
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: [
+                  BoxShadow(
+                    blurRadius: 10,
+                    color: Colors.black.withOpacity(0.05),
+                  ),
+                ],
               ),
               child: Row(
                 children: [
                   Container(
                     width: 70,
                     alignment: Alignment.center,
-                    decoration: const BoxDecoration(
-                      border: Border(right: BorderSide(color: Colors.black54)),
+                    child: const Text(
+                      "+84",
+                      style: TextStyle(fontWeight: FontWeight.w600),
                     ),
-                    child: const Text("+84"),
                   ),
+                  Container(width: 1, height: 30, color: Colors.grey[300]),
                   Expanded(
                     child: TextField(
                       controller: _phoneCtrl,
                       decoration: const InputDecoration(
-                        hintText: 'Số điện thoại *',
+                        hintText: 'Nhập số điện thoại',
                         border: InputBorder.none,
                         contentPadding: EdgeInsets.symmetric(horizontal: 10),
                       ),
@@ -79,7 +123,7 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
 
             const SizedBox(height: 10),
 
-            // 🔥 CHECKBOX
+            // CHECKBOX
             Row(
               children: [
                 Checkbox(
@@ -90,7 +134,7 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
                 ),
                 const Expanded(
                   child: Text(
-                    'Tôi đồng ý với các Điều khoản của dịch vụ',
+                    'Tôi đồng ý với điều khoản dịch vụ',
                     style: TextStyle(fontSize: 12, color: Colors.grey),
                   ),
                 ),
@@ -99,16 +143,16 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
 
             const SizedBox(height: 10),
 
-            // 🔥 BUTTON
+            // 🔥 BUTTON ĐẸP HƠN
             SizedBox(
-              width: double.infinity,
               height: 55,
               child: ElevatedButton(
                 onPressed: _submit,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _kBrown,
+                  elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
                 child: const Text(
@@ -120,24 +164,24 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
 
             const SizedBox(height: 25),
 
-            // 🔥 DIVIDER
+            // 🔥 DIVIDER FIX
             Row(
-              children: const [
-                Expanded(child: Divider()),
+              children: [
+                const Expanded(child: Divider()),
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Text(
                     'Hoặc đăng nhập với',
-                    style: TextStyle(color: Color.fromARGB(255, 255, 255, 255)),
+                    style: TextStyle(color: Colors.grey[600]),
                   ),
                 ),
-                Expanded(child: Divider()),
+                const Expanded(child: Divider()),
               ],
             ),
 
             const SizedBox(height: 20),
 
-            // 🔥 SOCIAL
+            // SOCIAL
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -151,7 +195,7 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
 
             const Center(
               child: Text(
-                'Bạn đã là thành viên? Bạn có thể\nĐăng nhập bằng mật khẩu',
+                'Bạn đã là thành viên?\nĐăng nhập bằng mật khẩu',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 12, color: Colors.grey),
               ),
@@ -168,8 +212,11 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
       height: 55,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: const Color.fromARGB(255, 255, 255, 255),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(blurRadius: 8, color: Colors.black.withOpacity(0.05)),
+        ],
       ),
       child: Text(
         text,

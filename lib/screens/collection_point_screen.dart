@@ -1,11 +1,38 @@
-//DONE
-
 import 'package:flutter/material.dart';
 
 import 'collection_point_detail_screen.dart';
 
-class CollectionPointScreen extends StatelessWidget {
+class CollectionPointScreen extends StatefulWidget {
   const CollectionPointScreen({super.key});
+
+  @override
+  State<CollectionPointScreen> createState() => _CollectionPointScreenState();
+}
+
+class _CollectionPointScreenState extends State<CollectionPointScreen>
+    with SingleTickerProviderStateMixin {
+  String search = "";
+  String filter = "Gần nhất";
+
+  final List<Map<String, dynamic>> data = [
+    {"title": "Trạm Nguyễn Văn Linh", "distance": 1.2, "rating": 4},
+    {"title": "Trạm Hải Châu", "distance": 0.3, "rating": 5},
+    {"title": "Trạm Ngũ Hành Sơn", "distance": 2.1, "rating": 3},
+  ];
+
+  List<Map<String, dynamic>> get filtered {
+    List<Map<String, dynamic>> list = data.where((e) {
+      return e["title"].toLowerCase().contains(search.toLowerCase());
+    }).toList();
+
+    if (filter == "Gần nhất") {
+      list.sort((a, b) => a["distance"].compareTo(b["distance"]));
+    } else {
+      list.sort((b, a) => a["rating"].compareTo(b["rating"]));
+    }
+
+    return list;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -14,110 +41,127 @@ class CollectionPointScreen extends StatelessWidget {
 
       body: Column(
         children: [
-          // 🔥 HEADER
+          // ===== HEADER =====
           Container(
             height: 100,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
             color: const Color(0xFF2D8CF0),
             child: SafeArea(
-              child: Row(
+              child: Stack(
                 children: [
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                  // 🔙 BACK BUTTON
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: IconButton(
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.arrow_back, color: Colors.white),
+                    ),
                   ),
-                  const Expanded(
-                    child: Center(
-                      child: Text(
-                        "Danh sách điểm thu gom",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
+
+                  // 🎯 TITLE CENTER CHUẨN
+                  const Center(
+                    child: Text(
+                      "Danh sách điểm thu gom",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 22, // 🔥 đúng yêu cầu
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 40),
                 ],
               ),
             ),
           ),
-
-          const SizedBox(height: 20),
-
-          // 🔥 SEARCH
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Container(
-              height: 50,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(
-                color: const Color(0xFFBFE0F0),
-                borderRadius: BorderRadius.circular(30),
-              ),
-              child: const Row(
-                children: [
-                  Icon(Icons.search),
-                  SizedBox(width: 10),
-                  Expanded(child: Text("Tìm kiếm điểm thu gom ...")),
-                  Icon(Icons.mic),
-                ],
-              ),
-            ),
-          ),
-
           const SizedBox(height: 12),
 
-          // 🔥 FILTER
-          const Align(
-            alignment: Alignment.centerLeft,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Chip(
-                label: Text("Gần nhất"),
-                backgroundColor: Color(0xFF2D8CF0),
-                labelStyle: TextStyle(color: Colors.white),
+          // ===== SEARCH =====
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: TextField(
+              onChanged: (v) => setState(() => search = v),
+              decoration: InputDecoration(
+                hintText: "Tìm kiếm...",
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: const Icon(Icons.mic),
+                filled: true,
+                fillColor: Colors.blue[50],
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(30),
+                  borderSide: BorderSide.none,
+                ),
               ),
             ),
           ),
 
           const SizedBox(height: 10),
 
-          // 🔥 LIST
+          // ===== FILTER =====
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _chip("Gần nhất"),
+              const SizedBox(width: 10),
+              _chip("Đánh giá cao"),
+            ],
+          ),
+
+          const SizedBox(height: 10),
+
+          // ===== LIST =====
           Expanded(
-            child: ListView(
+            child: ListView.builder(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: const [
-                _Item("Trạm thu gom Nguyễn Văn Linh", "1.2 Km"),
-                _Item("Trạm Hải Châu - Sơn Trà", "0.3 Km"),
-                _Item("Trạm Ngũ Hành Sơn", "0.3 Km"),
-                _Item("Trạm Ngũ Hành Sơn", "0.3 Km"),
-              ],
+              itemCount: filtered.length,
+              itemBuilder: (_, i) {
+                final item = filtered[i];
+
+                return TweenAnimationBuilder(
+                  duration: Duration(milliseconds: 300 + i * 100),
+                  tween: Tween(begin: 0.0, end: 1.0),
+                  builder: (_, double value, _) {
+                    return Transform.translate(
+                      offset: Offset(0, 30 * (1 - value)),
+                      child: Opacity(opacity: value, child: _item(item)),
+                    );
+                  },
+                );
+              },
             ),
           ),
         ],
       ),
 
-      // 🔥 FLOAT BUTTON
       floatingActionButton: FloatingActionButton(
         backgroundColor: const Color(0xFF2D8CF0),
         onPressed: () {},
-        child: const Icon(Icons.stop),
+        child: const Icon(Icons.my_location),
       ),
     );
   }
-}
 
-// 🔥 ITEM CARD (CLICK ĐƯỢC)
-class _Item extends StatelessWidget {
-  final String title;
-  final String distance;
+  // ===== CHIP =====
+  Widget _chip(String text) {
+    final active = filter == text;
 
-  const _Item(this.title, this.distance);
+    return GestureDetector(
+      onTap: () => setState(() => filter = text),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: active ? const Color(0xFF2D8CF0) : Colors.grey[300],
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Text(
+          text,
+          style: TextStyle(color: active ? Colors.white : Colors.black),
+        ),
+      ),
+    );
+  }
 
-  @override
-  Widget build(BuildContext context) {
+  // ===== ITEM =====
+  Widget _item(Map item) {
     return GestureDetector(
       onTap: () {
         Navigator.push(
@@ -133,17 +177,10 @@ class _Item extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0xFFBFE0F0),
           borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 6,
-              offset: const Offset(0, 3),
-            ),
-          ],
         ),
         child: Row(
           children: [
-            const Icon(Icons.remove_red_eye, color: Colors.blue),
+            const Icon(Icons.location_on, color: Colors.red),
 
             const SizedBox(width: 10),
 
@@ -151,29 +188,25 @@ class _Item extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Text(item["title"]),
+                  const Text("Địa chỉ giả lập", style: TextStyle(fontSize: 12)),
                   Text(
-                    title,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+                    "${item["distance"]} Km",
+                    style: const TextStyle(fontSize: 12),
                   ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    "D5 Phó Lê Thái Tổ",
-                    style: TextStyle(fontSize: 12),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(distance, style: const TextStyle(fontSize: 12)),
                 ],
               ),
             ),
 
             Row(
-              children: const [
-                Icon(Icons.star, color: Colors.amber, size: 18),
-                Icon(Icons.star, color: Colors.amber, size: 18),
-                Icon(Icons.star, color: Colors.amber, size: 18),
-                Icon(Icons.star, color: Colors.amber, size: 18),
-                Icon(Icons.star_border, color: Colors.amber, size: 18),
-              ],
+              children: List.generate(
+                5,
+                (i) => Icon(
+                  i < item["rating"] ? Icons.star : Icons.star_border,
+                  color: Colors.amber,
+                  size: 16,
+                ),
+              ),
             ),
           ],
         ),

@@ -1,17 +1,36 @@
-//DONE
 import 'package:flutter/material.dart';
 
-class NotificationDetailScreen extends StatelessWidget {
+class NotificationDetailScreen extends StatefulWidget {
   const NotificationDetailScreen({super.key});
+
+  @override
+  State<NotificationDetailScreen> createState() =>
+      _NotificationDetailScreenState();
+}
+
+class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
+  bool isRead = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    // 🔥 automation: auto mark as read
+    Future.delayed(const Duration(milliseconds: 500), () {
+      setState(() {
+        isRead = true;
+      });
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
+      backgroundColor: const Color(0xFFF4F6FA),
 
       body: Column(
         children: [
-          // 🔥 HEADER (KHÔNG BACK)
+          // ===== HEADER =====
           Stack(
             children: [
               ClipRRect(
@@ -20,23 +39,56 @@ class NotificationDetailScreen extends StatelessWidget {
                 ),
                 child: Image.asset(
                   "assets/images/bannerprofile.png",
-                  height: 160,
+                  height: 180,
                   width: double.infinity,
                   fit: BoxFit.cover,
                 ),
               ),
 
-              const SafeArea(
-                child: Center(
-                  child: Padding(
-                    padding: EdgeInsets.only(top: 12),
-                    child: Text(
-                      "Chi tiết thông báo",
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
+              // 👉 overlay
+              Container(
+                height: 180,
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.vertical(
+                    bottom: Radius.circular(30),
+                  ),
+                  gradient: LinearGradient(
+                    colors: [Colors.black.withOpacity(0.5), Colors.transparent],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                  ),
+                ),
+              ),
+
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.arrow_back, color: Colors.white),
+                        onPressed: () => Navigator.pop(context),
                       ),
-                    ),
+
+                      const Expanded(
+                        child: Text(
+                          "Chi tiết thông báo",
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+
+                      IconButton(
+                        icon: const Icon(Icons.share, color: Colors.white),
+                        onPressed: () {
+                          // TODO: share notification
+                        },
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -45,45 +97,122 @@ class NotificationDetailScreen extends StatelessWidget {
 
           const SizedBox(height: 16),
 
-          // 🔥 CONTENT
+          // ===== CONTENT =====
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF8F8F8),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.black12),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      "Figma ipsum stroke overflow link scale italic effect pixel pixel bold slice ipsum frame union frame prototype font invite stroke inspect clip scrolling scale distribute ellipse inspect polygon hand move group draft object rectangle figjam move subtract line bullet main",
-                      style: TextStyle(height: 1.5),
+              child: Column(
+                children: [
+                  // 🔥 CARD
+                  Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(18),
+                      boxShadow: [
+                        BoxShadow(
+                          blurRadius: 10,
+                          color: Colors.black.withOpacity(0.05),
+                        ),
+                      ],
                     ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // 👉 TITLE + STATUS
+                        Row(
+                          children: [
+                            const Expanded(
+                              child: Text(
+                                "Thông báo sự kiện môi trường",
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
 
-                    const SizedBox(height: 16),
+                            if (!isRead)
+                              const Icon(
+                                Icons.circle,
+                                size: 10,
+                                color: Colors.blue,
+                              ),
+                          ],
+                        ),
 
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: Image.asset(
-                        "assets/images/homebanner.png",
-                        height: 150,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
+                        const SizedBox(height: 6),
+
+                        const Text(
+                          "Hôm nay • 10:30 AM",
+                          style: TextStyle(color: Colors.grey),
+                        ),
+
+                        const SizedBox(height: 16),
+
+                        const Text(
+                          "Figma ipsum stroke overflow link scale italic effect pixel pixel bold slice ipsum frame union frame prototype font invite...",
+                          style: TextStyle(height: 1.6),
+                        ),
+
+                        const SizedBox(height: 16),
+
+                        // 👉 IMAGE
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Image.asset(
+                            "assets/images/homebanner.png",
+                            height: 160,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+
+                        const SizedBox(height: 16),
+
+                        const Text(
+                          "bullet comment figma shadow resizing create underline vector shadow italic.\n\nFigma ipsum stroke overflow link scale italic effect pixel pixel bold slice ipsum frame union frame prototype...",
+                          style: TextStyle(height: 1.6),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // ===== ACTION BUTTON =====
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            setState(() {
+                              isRead = !isRead;
+                            });
+                          },
+                          icon: Icon(
+                            isRead
+                                ? Icons.mark_email_read
+                                : Icons.mark_email_unread,
+                          ),
+                          label: Text(isRead ? "Đã đọc" : "Đánh dấu đã đọc"),
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: () {
+                            // TODO: action
+                          },
+                          icon: const Icon(Icons.open_in_new),
+                          label: const Text("Mở thêm"),
+                        ),
+                      ),
+                    ],
+                  ),
 
-                    const SizedBox(height: 16),
-
-                    const Text(
-                      "bullet comment figma shadow resizing create underline vector shadow italic.\n\nFigma ipsum stroke overflow link scale italic effect pixel pixel bold slice ipsum frame union frame prototype font invite stroke inspect clip scrolling scale distribute ellipse inspect polygon hand move group draft object rectangle figjam move subtract line bullet main bullet comment figma shadow resizi",
-                      style: TextStyle(height: 1.5),
-                    ),
-                  ],
-                ),
+                  const SizedBox(height: 30),
+                ],
               ),
             ),
           ),

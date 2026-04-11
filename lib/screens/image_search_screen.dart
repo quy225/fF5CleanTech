@@ -2,7 +2,6 @@
 
 import 'package:flutter/material.dart';
 
-import '../constants/asset_paths.dart';
 import '../theme/app_theme.dart';
 import '../widgets/blue_page_header.dart';
 import 'trash_detail_screen.dart';
@@ -54,13 +53,42 @@ class ImageSearchScreen extends StatelessWidget {
                               child: Stack(
                                 fit: StackFit.expand,
                                 children: [
-                                  Image.asset(
-                                    AssetPaths.mapDanang,
-                                    fit: BoxFit.cover,
-                                  ),
+                                  // 👉 nền tối giống camera
                                   Container(
-                                    color: Colors.white.withValues(alpha: 0.22),
+                                    color: const Color.fromARGB(
+                                      255,
+                                      255,
+                                      255,
+                                      255,
+                                    ),
                                   ),
+
+                                  // 👉 grid camera (giống app chụp ảnh)
+                                  Column(
+                                    children: List.generate(
+                                      3,
+                                      (_) => Expanded(
+                                        child: Row(
+                                          children: List.generate(
+                                            3,
+                                            (_) => Expanded(
+                                              child: Container(
+                                                decoration: BoxDecoration(
+                                                  border: Border.all(
+                                                    color: Colors.white
+                                                        .withOpacity(0.2),
+                                                    width: 0.5,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+
+                                  // 👉 viền focus
                                   Container(
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
@@ -70,11 +98,13 @@ class ImageSearchScreen extends StatelessWidget {
                                       ),
                                     ),
                                   ),
+
+                                  // 👉 icon camera ở giữa
                                   const Center(
                                     child: Icon(
-                                      Icons.center_focus_strong,
-                                      size: 72,
-                                      color: AppColors.primary,
+                                      Icons.camera_alt,
+                                      size: 60,
+                                      color: Colors.white,
                                     ),
                                   ),
                                 ],

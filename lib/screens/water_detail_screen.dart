@@ -4,24 +4,96 @@ import 'package:nguon_nuoc_sach/screens/comparea_screen.dart';
 import 'check_water_screen.dart';
 import 'direction_water_screen.dart';
 
-class WaterDetailScreen extends StatelessWidget {
+class WaterDetailScreen extends StatefulWidget {
   const WaterDetailScreen({super.key});
 
   @override
+  State<WaterDetailScreen> createState() => _WaterDetailScreenState();
+}
+
+class _WaterDetailScreenState extends State<WaterDetailScreen> {
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _fakeLoad();
+  }
+
+  Future<void> _fakeLoad() async {
+    await Future.delayed(const Duration(milliseconds: 800));
+    setState(() => isLoading = false);
+  }
+
+  void _showLoading() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(child: CircularProgressIndicator()),
+    );
+  }
+
+  void _hideLoading() {
+    Navigator.pop(context);
+  }
+
+  // 🔥 automation: chỉ đường
+  Future<void> _handleDirection() async {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text("Đang tìm đường...")));
+
+    await Future.delayed(const Duration(seconds: 1));
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const DirectionWaterScreen()),
+    );
+  }
+
+  // 🔥 automation: đánh giá
+  Future<void> _handleRating() async {
+    _showLoading();
+    await Future.delayed(const Duration(seconds: 1));
+    _hideLoading();
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const CompareaScreen()),
+    );
+  }
+
+  // 🔥 automation: kiểm tra
+  Future<void> _handleCheck() async {
+    _showLoading();
+    await Future.delayed(const Duration(seconds: 1));
+    _hideLoading();
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const CheckWaterScreen()),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    if (isLoading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
     return Scaffold(
       backgroundColor: Colors.grey[200],
 
       appBar: AppBar(
         backgroundColor: const Color(0xFF2D8CF0),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
           "Chi tiết trạm nước",
           style: TextStyle(
-            fontSize: 28,
+            fontSize: 22,
             fontWeight: FontWeight.bold,
             color: Colors.white,
           ),
@@ -34,10 +106,10 @@ class WaterDetailScreen extends StatelessWidget {
           children: [
             const SizedBox(height: 12),
 
-            // MAP IMAGE
+            // MAP
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 16),
-              height: 280,
+              height: 260,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -64,13 +136,13 @@ class WaterDetailScreen extends StatelessWidget {
 
             const SizedBox(height: 10),
 
-            // TAGS
+            // TAG
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 _tag("Có phí"),
-                const SizedBox(width: 40),
-                _tag("Hoạt động 24/7"),
+                const SizedBox(width: 70),
+                _tag("24/7"),
               ],
             ),
 
@@ -78,48 +150,38 @@ class WaterDetailScreen extends StatelessWidget {
 
             // INFO
             const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(horizontal: 6),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text("Địa chỉ: K40/05 Trần Văn Dư"),
-                  Text("Khoảng cách: 0.3 Km kể từ vị trí của bạn"),
-                  Text("Chất lượng nguồn nước: Rất tốt (đạt chuẩn)"),
-                  Text("Đánh giá: ⭐⭐⭐⭐ (3.0)"),
+                  Text("Khoảng cách: 0.3 Km"),
+                  Text("Chất lượng: Rất tốt"),
+                  Text("Đánh giá: ⭐⭐⭐⭐ (4.0)"),
                 ],
               ),
             ),
 
             const SizedBox(height: 40),
 
-            // BUTTON CHỈ ĐƯỜNG
+            // BUTTON CHÍNH
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: SizedBox(
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2D8CF0),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                  ),
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const DirectionWaterScreen(),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.search),
+                  onPressed: _handleDirection,
+                  icon: const Icon(Icons.navigation),
                   label: const Text(
                     "Chỉ đường",
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                    style: TextStyle(color: Colors.white),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF2D8CF0),
+                    iconColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30),
                     ),
                   ),
                 ),
@@ -135,29 +197,15 @@ class WaterDetailScreen extends StatelessWidget {
                 children: [
                   Expanded(
                     child: OutlinedButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const CompareaScreen(),
-                          ),
-                        );
-                      },
+                      onPressed: _handleRating,
                       child: const Text("Đánh giá"),
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: OutlinedButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const CheckWaterScreen(),
-                          ),
-                        );
-                      },
-                      child: const Text("Kiểm tra nguồn nước"),
+                      onPressed: _handleCheck,
+                      child: const Text("Kiểm tra"),
                     ),
                   ),
                 ],
@@ -173,7 +221,7 @@ class WaterDetailScreen extends StatelessWidget {
 
   Widget _tag(String text) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(
         color: Colors.blue[100],
         borderRadius: BorderRadius.circular(20),

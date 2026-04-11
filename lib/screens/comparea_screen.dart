@@ -30,14 +30,28 @@ class _CompareaScreenState extends State<CompareaScreen> {
                     bottom: Radius.circular(24),
                   ),
                 ),
-                child: const Center(
-                  child: Text(
-                    "TỔNG QUAN THÔNG SỐ VÀ VẬN HÀNH",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                child: SafeArea(
+                  child: Row(
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.arrow_back, color: Colors.white),
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                      ),
+                      const Expanded(
+                        child: Text(
+                          "TỔNG QUAN THÔNG SỐ VÀ VẬN HÀNH",
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 48), // giữ title ở giữa
+                    ],
                   ),
                 ),
               ),

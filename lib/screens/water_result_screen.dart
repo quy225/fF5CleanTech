@@ -3,8 +3,32 @@ import 'package:nguon_nuoc_sach/screens/report_pollution_screen.dart';
 
 import 'review_history_screen.dart';
 
-class WaterResultScreen extends StatelessWidget {
+class WaterResultScreen extends StatefulWidget {
   const WaterResultScreen({super.key});
+
+  @override
+  State<WaterResultScreen> createState() => _WaterResultScreenState();
+}
+
+class _WaterResultScreenState extends State<WaterResultScreen>
+    with SingleTickerProviderStateMixin {
+  late AnimationController controller;
+
+  @override
+  void initState() {
+    super.initState();
+
+    controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    )..forward();
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +93,6 @@ class WaterResultScreen extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 10),
-
                           Container(
                             height: 260,
                             width: double.infinity,
@@ -87,13 +110,18 @@ class WaterResultScreen extends StatelessWidget {
 
                     const SizedBox(height: 16),
 
-                    // ===== RESULT BOX =====
+                    // ===== RESULT =====
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: Colors.grey[100],
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.grey.shade300),
+                        boxShadow: [
+                          BoxShadow(
+                            blurRadius: 6,
+                            color: Colors.black.withOpacity(0.05),
+                          ),
+                        ],
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -104,10 +132,10 @@ class WaterResultScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 12),
 
-                          _progressItem("pH: 4.2", 0.4),
-                          _progressItem("Nhiệt độ: 26°C", 0.45),
-                          _progressItem("Độ đục: Cao", 0.6),
-                          _progressItem("Chỉ số tổng hợp: 40%", 0.4),
+                          _progressItem("pH: 4.2", 0.4, 0),
+                          _progressItem("Nhiệt độ: 26°C", 0.45, 1),
+                          _progressItem("Độ đục: Cao", 0.6, 2),
+                          _progressItem("Chỉ số tổng hợp", 0.4, 3),
                         ],
                       ),
                     ),
@@ -116,18 +144,13 @@ class WaterResultScreen extends StatelessWidget {
 
                     // ===== WARNING =====
                     SizedBox(
-                      width: 400,
+                      width: double.infinity,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color.fromARGB(
-                            255,
-                            240,
-                            45,
-                            87,
-                          ),
+                          backgroundColor: Colors.red,
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(10),
                           ),
                         ),
                         onPressed: () {
@@ -141,7 +164,6 @@ class WaterResultScreen extends StatelessWidget {
                         child: const Text(
                           "Phát hiện ô nhiễm: báo cáo ngay!",
                           style: TextStyle(
-                            fontSize: 16,
                             fontWeight: FontWeight.bold,
                             color: Colors.white,
                           ),
@@ -159,7 +181,7 @@ class WaterResultScreen extends StatelessWidget {
                           backgroundColor: const Color(0xFF2D8CF0),
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(10),
                           ),
                         ),
                         onPressed: () {
@@ -173,7 +195,6 @@ class WaterResultScreen extends StatelessWidget {
                         child: const Text(
                           "GỬI",
                           style: TextStyle(
-                            fontSize: 16,
                             fontWeight: FontWeight.bold,
                             color: Colors.white,
                           ),
@@ -190,41 +211,68 @@ class WaterResultScreen extends StatelessWidget {
     );
   }
 
-  // ===== PROGRESS =====
-  Widget _progressItem(String label, double value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 120,
-            child: Text(label, style: const TextStyle(fontSize: 12)),
-          ),
-          Expanded(
-            child: Stack(
-              children: [
-                Container(
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-                FractionallySizedBox(
-                  widthFactor: value,
-                  child: Container(
-                    height: 6,
-                    decoration: BoxDecoration(
-                      color: Colors.red,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+  // ===== PROGRESS ANIMATION =====
+  Widget _progressItem(String label, double value, int index) {
+    final animation = Tween<double>(begin: 0, end: value).animate(
+      CurvedAnimation(
+        parent: controller,
+        curve: Interval(0.2 * index, 1, curve: Curves.easeOut),
       ),
     );
+
+    return AnimatedBuilder(
+      animation: animation,
+      builder: (_, _) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 120,
+                child: Text(label, style: const TextStyle(fontSize: 12)),
+              ),
+
+              Expanded(
+                child: Stack(
+                  children: [
+                    Container(
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: Colors.grey[300],
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    FractionallySizedBox(
+                      widthFactor: animation.value,
+                      child: Container(
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: _getColor(value),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(width: 6),
+
+              Text(
+                "${(animation.value * 100).toInt()}%",
+                style: const TextStyle(fontSize: 11),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  // ===== COLOR =====
+  Color _getColor(double value) {
+    if (value < 0.3) return Colors.green;
+    if (value < 0.6) return Colors.orange;
+    return Colors.red;
   }
 }

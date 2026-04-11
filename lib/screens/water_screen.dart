@@ -1,12 +1,58 @@
 import 'package:flutter/material.dart';
 
 import 'search_by_image_screen.dart';
-import 'station_list_screen.dart';
 import 'voice_search_screen.dart';
 import 'water_detail_screen.dart';
 
-class WaterScreen extends StatelessWidget {
+class WaterScreen extends StatefulWidget {
   const WaterScreen({super.key});
+
+  @override
+  State<WaterScreen> createState() => _WaterScreenState();
+}
+
+class _WaterScreenState extends State<WaterScreen> {
+  List<Map<String, dynamic>> stations = [
+    {"title": "Hải Châu - Sơn Trà", "distance": 0.3, "free": true},
+    {"title": "Ngũ Hành Sơn", "distance": 1.2, "free": false},
+    {"title": "Thanh Khê", "distance": 0.8, "free": true},
+  ];
+
+  List<Map<String, dynamic>> filtered = [];
+
+  bool isLoading = true;
+  String searchText = "";
+  bool isNearest = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _fakeLoad();
+  }
+
+  Future<void> _fakeLoad() async {
+    await Future.delayed(const Duration(seconds: 1));
+    setState(() {
+      filtered = stations;
+      isLoading = false;
+    });
+  }
+
+  void _search(String value) {
+    setState(() {
+      searchText = value;
+      filtered = stations
+          .where((e) => e["title"].toLowerCase().contains(value.toLowerCase()))
+          .toList();
+    });
+  }
+
+  void _sortNearest() {
+    setState(() {
+      isNearest = !isNearest;
+      filtered.sort((a, b) => a["distance"].compareTo(b["distance"]));
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -15,17 +61,19 @@ class WaterScreen extends StatelessWidget {
 
       appBar: AppBar(
         backgroundColor: const Color(0xFF2D8CF0),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context),
+
+        leading: Container(
+          margin: const EdgeInsets.all(8),
+
+          child: IconButton(
+            icon: const Icon(Icons.arrow_back, color: Colors.white),
+            onPressed: () => Navigator.pop(context),
+          ),
         ),
+
         title: const Text(
           "Tìm nước sạch",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
+          style: TextStyle(color: Colors.white),
         ),
         centerTitle: true,
       ),
@@ -47,7 +95,16 @@ class WaterScreen extends StatelessWidget {
               children: [
                 const Icon(Icons.search),
                 const SizedBox(width: 10),
-                const Expanded(child: Text("Tìm kiếm trạm nước...")),
+
+                Expanded(
+                  child: TextField(
+                    onChanged: _search,
+                    decoration: const InputDecoration(
+                      hintText: "Tìm kiếm trạm nước...",
+                      border: InputBorder.none,
+                    ),
+                  ),
+                ),
 
                 GestureDetector(
                   onTap: () {
@@ -84,8 +141,13 @@ class WaterScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _chip("Tất cả", true, context),
-              _chip("Gần nhất", false, context),
+              _chip("Tất cả", !isNearest, () {
+                setState(() {
+                  filtered = stations;
+                  isNearest = false;
+                });
+              }),
+              _chip("Gần nhất", isNearest, _sortNearest),
             ],
           ),
 
@@ -93,42 +155,37 @@ class WaterScreen extends StatelessWidget {
 
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 16),
-            height: 280,
+            height: 200,
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(16)),
-
-            clipBehavior: Clip.hardEdge, // 🔥 để bo góc ảnh
+            clipBehavior: Clip.hardEdge,
             child: Image.asset(
-              "assets/images/water_map.png", // 👉 đổi đúng tên file của bạn
+              "assets/images/water_map.png",
               fit: BoxFit.cover,
             ),
           ),
 
           const SizedBox(height: 12),
 
-          // LIST
+          // LIST AUTO
           Expanded(
-            child: ListView(
-              children: const [
-                _item("Trạm Hải Châu - Sơn Trà", "0.3 Km - Miễn phí"),
-                _item("Trạm Hải Châu - Sơn Trà", "0.3 Km - Có phí"),
-              ],
-            ),
+            child: isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : ListView.builder(
+                    itemCount: filtered.length,
+                    itemBuilder: (context, index) {
+                      final item = filtered[index];
+                      return _item(item);
+                    },
+                  ),
           ),
         ],
       ),
     );
   }
 
-  Widget _chip(String text, bool active, BuildContext context) {
+  Widget _chip(String text, bool active, VoidCallback onTap) {
     return GestureDetector(
-      onTap: () {
-        if (text == "Gần nhất") {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const StationListScreen()),
-          );
-        }
-      },
+      onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         decoration: BoxDecoration(
@@ -145,10 +202,9 @@ class WaterScreen extends StatelessWidget {
 }
 
 class _item extends StatelessWidget {
-  final String title;
-  final String sub;
+  final Map<String, dynamic> data;
 
-  const _item(this.title, this.sub);
+  const _item(this.data);
 
   @override
   Widget build(BuildContext context) {
@@ -168,14 +224,17 @@ class _item extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Icon(Icons.remove_red_eye),
+            const Icon(Icons.water_drop, size: 30, color: Colors.blue),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title),
-                  Text(sub, style: const TextStyle(fontSize: 12)),
+                  Text(data["title"]),
+                  Text(
+                    "${data["distance"]} Km - ${data["free"] ? "Miễn phí" : "Có phí"}",
+                    style: const TextStyle(fontSize: 12),
+                  ),
                 ],
               ),
             ),

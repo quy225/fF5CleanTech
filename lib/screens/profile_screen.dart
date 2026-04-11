@@ -1,4 +1,3 @@
-//DONE
 import 'package:flutter/material.dart';
 import 'package:nguon_nuoc_sach/screens/event_registered_screen.dart';
 
@@ -8,7 +7,7 @@ import 'event_community_screen.dart';
 import 'loading_screen_wrapper.dart';
 import 'rating_screen.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   final String username;
   final VoidCallback onLogout;
 
@@ -19,218 +18,245 @@ class ProfileScreen extends StatelessWidget {
   });
 
   @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  bool notificationOn = true;
+  bool darkMode = false;
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
-      body: Column(
-        children: [
-          // 🔥 HEADER + CARD CHỒNG LÊN
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              // HEADER
-              ClipRRect(
-                borderRadius: const BorderRadius.only(
-                  bottomLeft: Radius.circular(20),
-                  bottomRight: Radius.circular(20),
-                ),
-                child: Image.asset(
+      backgroundColor: const Color(0xFFF4F6FA),
+
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            // ===== HEADER =====
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Image.asset(
                   'assets/images/bannerprofile.png',
+                  height: 240,
                   width: double.infinity,
-                  height: 260,
                   fit: BoxFit.cover,
                 ),
-              ),
 
-              // CARD
-              Positioned(
-                bottom: -40,
-                left: 16,
-                right: 16,
-                child: Container(
-                  padding: const EdgeInsets.all(12),
+                Container(
+                  height: 240,
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: const [
-                      BoxShadow(color: Colors.black12, blurRadius: 6),
-                    ],
+                    gradient: LinearGradient(
+                      colors: [
+                        Colors.black.withOpacity(0.5),
+                        Colors.transparent,
+                      ],
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                    ),
                   ),
-                  child: Row(
+                ),
+
+                // avatar
+                Positioned(
+                  bottom: -40,
+                  left: 0,
+                  right: 0,
+                  child: Column(
                     children: [
-                      const CircleAvatar(radius: 26),
-                      const SizedBox(width: 10),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      Stack(
                         children: [
-                          Text(
-                            username,
-                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          const CircleAvatar(
+                            radius: 42,
+                            backgroundColor: Colors.white,
+                            child: CircleAvatar(
+                              radius: 38,
+                              child: Icon(Icons.person, size: 40),
+                            ),
                           ),
-                          const Text("+84812345678"),
+
+                          Positioned(
+                            bottom: 0,
+                            right: 0,
+                            child: GestureDetector(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const EditProfileScreen(),
+                                  ),
+                                );
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: const BoxDecoration(
+                                  color: Colors.blue,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.edit,
+                                  size: 14,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
                         ],
                       ),
-                      const Spacer(),
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const EditProfileScreen(),
-                            ),
-                          );
-                        },
-                        child: GestureDetector(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const EditProfileScreen(),
-                              ),
-                            );
-                          },
-                          child: const Icon(Icons.arrow_forward_ios, size: 14),
+
+                      const SizedBox(height: 8),
+
+                      Text(
+                        widget.username,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
                         ),
+                      ),
+
+                      const Text(
+                        "+84 812345678",
+                        style: TextStyle(color: Colors.grey),
                       ),
                     ],
                   ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
 
-          const SizedBox(height: 50),
+            const SizedBox(height: 60),
 
-          // 🔥 SECTION 1
-          _section(
-            title: "Quản lý cá nhân",
-            items: [
-              _item(
-                "Bài viết cộng đồng",
-                Icons.groups,
-                onTap: () {
+            // ===== QUICK SETTING (AUTOMATION) =====
+            _section(
+              title: "Cài đặt nhanh",
+              items: [
+                _switchItem(
+                  "Thông báo",
+                  Icons.notifications,
+                  notificationOn,
+                  (v) => setState(() => notificationOn = v),
+                ),
+                _switchItem(
+                  "Chế độ tối",
+                  Icons.dark_mode,
+                  darkMode,
+                  (v) => setState(() => darkMode = v),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 12),
+
+            // ===== SECTION 1 =====
+            _section(
+              title: "Quản lý cá nhân",
+              items: [
+                _item("Bài viết cộng đồng", Icons.groups, () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (_) => const EventCommunityScreen(),
                     ),
                   );
-                },
-              ),
-              _item(
-                "Sự kiện đã đăng kí",
-                Icons.confirmation_num,
-                onTap: () {
+                }),
+                _item("Sự kiện đã đăng kí", Icons.event, () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (_) => const EventRegisteredScreen(),
                     ),
                   );
-                },
-              ),
+                }),
+                _item("Cá nhân hóa", Icons.tune),
+              ],
+            ),
 
-              _item("Điều khoản dịch vụ", Icons.groups),
-              _item("Cá nhân hóa", Icons.credit_card),
-            ],
-          ),
+            const SizedBox(height: 12),
 
-          const SizedBox(height: 12),
-
-          _section(
-            items: [
-              _item(
-                "Đánh giá",
-                Icons.star,
-                iconColor: Colors.orange,
-                onTap: () {
+            _section(
+              items: [
+                _item("Đánh giá", Icons.star, () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => const RatingScreen()),
                   );
-                },
-              ),
-            ],
-          ),
+                }),
+              ],
+            ),
 
-          const SizedBox(height: 12),
+            const SizedBox(height: 12),
 
-          _section(
-            title: "Quản lý tài khoản",
-            items: [
-              _item(
-                "Đổi mật khẩu",
-                Icons.lock,
-                onTap: () {
+            _section(
+              title: "Tài khoản",
+              items: [
+                _item("Đổi mật khẩu", Icons.lock, () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (_) => const ChangePasswordScreen(),
                     ),
                   );
-                },
-              ),
-            ],
-          ),
+                }),
+              ],
+            ),
 
-          const SizedBox(height: 12),
+            const SizedBox(height: 20),
 
-          // 🔥 LOGOUT
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: GestureDetector(
-              onTap: () {
-                onLogout(); // reset session
-
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const LoadingScreenWrapper(),
+            // ===== LOGOUT =====
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.red,
+                  minimumSize: const Size.fromHeight(50),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                  (route) => false,
-                );
-              },
-              child: const Row(
-                children: [
-                  Icon(Icons.logout, color: Colors.red),
-                  SizedBox(width: 8),
-                  Text(
-                    "Đăng xuất",
-                    style: TextStyle(
-                      color: Colors.red,
-                      fontWeight: FontWeight.w600,
+                ),
+                onPressed: () {
+                  widget.onLogout();
+
+                  Navigator.pushAndRemoveUntil(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const LoadingScreenWrapper(),
                     ),
-                  ),
-                ],
+                    (route) => false,
+                  );
+                },
+                icon: const Icon(Icons.logout),
+                label: const Text("Đăng xuất"),
               ),
             ),
-          ),
-        ],
+
+            const SizedBox(height: 30),
+          ],
+        ),
       ),
     );
   }
 
-  // 🔥 SECTION BOX
+  // ===== SECTION =====
   Widget _section({String? title, required List<Widget> items}) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.grey.shade300),
+        borderRadius: BorderRadius.circular(16),
         color: Colors.white,
+        boxShadow: [
+          BoxShadow(blurRadius: 8, color: Colors.black.withOpacity(0.05)),
+        ],
       ),
       child: Column(
         children: [
           if (title != null)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Text(
-                  title,
-                  style: const TextStyle(fontSize: 13, color: Colors.grey),
-                ),
+                child: Text(title, style: const TextStyle(color: Colors.grey)),
               ),
             ),
           ...items,
@@ -239,26 +265,33 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  // 🔥 ITEM
-  Widget _item(
-    String text,
-    IconData icon, {
-    Color iconColor = Colors.black,
-    VoidCallback? onTap,
-  }) {
-    return GestureDetector(
+  // ===== ITEM =====
+  Widget _item(String text, IconData icon, [VoidCallback? onTap]) {
+    return ListTile(
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        child: Row(
-          children: [
-            Icon(icon, color: iconColor),
-            const SizedBox(width: 10),
-            Expanded(child: Text(text)),
-            const Icon(Icons.arrow_forward_ios, size: 14, color: Colors.red),
-          ],
-        ),
+      leading: CircleAvatar(
+        backgroundColor: Colors.blue.withOpacity(0.1),
+        child: Icon(icon, color: Colors.blue),
       ),
+      title: Text(text),
+      trailing: const Icon(Icons.arrow_forward_ios, size: 14),
+    );
+  }
+
+  // ===== SWITCH ITEM =====
+  Widget _switchItem(
+    String text,
+    IconData icon,
+    bool value,
+    Function(bool) onChanged,
+  ) {
+    return ListTile(
+      leading: CircleAvatar(
+        backgroundColor: Colors.blue.withOpacity(0.1),
+        child: Icon(icon, color: Colors.blue),
+      ),
+      title: Text(text),
+      trailing: Switch(value: value, onChanged: onChanged),
     );
   }
 }

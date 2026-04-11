@@ -16,7 +16,7 @@ class TrashDetailScreen extends StatelessWidget {
         backgroundColor: const Color(0xFF2D8CF0),
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(

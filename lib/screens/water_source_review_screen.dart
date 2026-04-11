@@ -1,14 +1,32 @@
 import 'package:flutter/material.dart';
-
 import 'water_result_screen.dart';
 
-class WaterSourceReviewScreen extends StatelessWidget {
+class WaterSourceReviewScreen extends StatefulWidget {
   const WaterSourceReviewScreen({super.key});
+
+  @override
+  State<WaterSourceReviewScreen> createState() =>
+      _WaterSourceReviewScreenState();
+}
+
+class _WaterSourceReviewScreenState extends State<WaterSourceReviewScreen> {
+  Offset marker = const Offset(200, 120);
+  double scale = 1;
+
+  final tempCtrl = TextEditingController(text: "26");
+  final phCtrl = TextEditingController(text: "7.2");
+  final turbidityCtrl = TextEditingController(text: "35");
+
+  bool get canSubmit =>
+      tempCtrl.text.isNotEmpty &&
+      phCtrl.text.isNotEmpty &&
+      turbidityCtrl.text.isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[200],
+      backgroundColor: const Color(0xFFF2F4F7),
+
       body: SafeArea(
         child: Column(
           children: [
@@ -16,7 +34,9 @@ class WaterSourceReviewScreen extends StatelessWidget {
             Container(
               height: 80,
               decoration: const BoxDecoration(
-                color: Color(0xFF2D8CF0),
+                gradient: LinearGradient(
+                  colors: [Color(0xFF2D8CF0), Color(0xFF5AA9FF)],
+                ),
                 borderRadius: BorderRadius.vertical(
                   bottom: Radius.circular(24),
                 ),
@@ -34,7 +54,7 @@ class WaterSourceReviewScreen extends StatelessWidget {
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
-                          fontSize: 22,
+                          fontSize: 20,
                         ),
                       ),
                     ),
@@ -44,19 +64,17 @@ class WaterSourceReviewScreen extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(height: 12),
-
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   children: [
-                    // ===== MAP =====
+                    // ===== MAP CARD =====
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.blue[50],
-                        borderRadius: BorderRadius.circular(12),
+                        color: const Color(0xFFE6F0FA),
+                        borderRadius: BorderRadius.circular(14),
                       ),
                       child: Column(
                         children: [
@@ -66,14 +84,54 @@ class WaterSourceReviewScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 10),
 
-                          Container(
-                            height: 200,
-                            width: double.infinity,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(10),
-                              image: const DecorationImage(
-                                image: AssetImage("assets/images/map.png"),
-                                fit: BoxFit.cover,
+                          SizedBox(
+                            height: 280, // 🔥 to hơn
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(12),
+                              child: GestureDetector(
+                                onTapDown: (details) {
+                                  setState(() {
+                                    marker = details.localPosition;
+                                  });
+                                },
+                                onDoubleTap: () {
+                                  setState(() {
+                                    scale = scale == 1 ? 2 : 1;
+                                  });
+                                },
+                                child: InteractiveViewer(
+                                  minScale: 1,
+                                  maxScale: 5,
+                                  child: AnimatedScale(
+                                    scale: scale,
+                                    duration: const Duration(milliseconds: 300),
+                                    child: Stack(
+                                      children: [
+                                        Image.asset(
+                                          "assets/images/map.png",
+                                          width: MediaQuery.of(
+                                            context,
+                                          ).size.width,
+                                          fit: BoxFit.cover,
+                                        ),
+
+                                        // 📍 MARKER
+                                        AnimatedPositioned(
+                                          duration: const Duration(
+                                            milliseconds: 300,
+                                          ),
+                                          left: marker.dx - 15,
+                                          top: marker.dy - 30,
+                                          child: const Icon(
+                                            Icons.location_on,
+                                            color: Colors.red,
+                                            size: 32,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                           ),
@@ -83,36 +141,33 @@ class WaterSourceReviewScreen extends StatelessWidget {
 
                     const SizedBox(height: 16),
 
-                    // ===== 2 BOX =====
+                    // ===== ACTION BOX =====
                     Row(
                       children: [
                         Expanded(
                           child: _box(
-                            title: "CHỤP ẢNH NGUỒN NƯỚC",
-                            child: const Icon(
+                            "CHỤP ẢNH NGUỒN NƯỚC",
+                            const Icon(
                               Icons.camera_alt,
-                              color: Color(0xFF2D8CF0),
+                              color: Colors.blue,
+                              size: 28,
                             ),
                           ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: _box(
-                            title: "PHÂN TÍCH TỰ ĐỘNG",
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Text("Phát hiện:"),
-                                const SizedBox(height: 8),
-                                Container(
-                                  height: 50,
-                                  width: double.infinity,
-                                  decoration: BoxDecoration(
-                                    color: Colors.blue[100],
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                ),
-                              ],
+                            "PHÂN TÍCH TỰ ĐỘNG",
+                            ElevatedButton(
+                              onPressed: () {
+                                // 🔥 automation
+                                setState(() {
+                                  tempCtrl.text = "28";
+                                  phCtrl.text = "6.5";
+                                  turbidityCtrl.text = "45";
+                                });
+                              },
+                              child: const Text("Phát hiện"),
                             ),
                           ),
                         ),
@@ -122,37 +177,27 @@ class WaterSourceReviewScreen extends StatelessWidget {
                     const SizedBox(height: 16),
 
                     // ===== INPUT =====
-                    _input("Địa điểm:", "Sông Hồng – Đoạn Hà Nội"),
+                    _input(
+                      "Địa điểm",
+                      TextEditingController(text: "Sông Hồng – Đoạn Hà Nội"),
+                    ),
 
                     Row(
                       children: [
-                        Expanded(child: _input("Nhiệt độ (°C):", "26")),
-                        const SizedBox(width: 10),
-                        Expanded(child: _input("pH:", "7.2")),
-                        const SizedBox(width: 10),
-                        Expanded(child: _input("Độ đục (%):", "35")),
+                        Expanded(child: _input("Nhiệt độ", tempCtrl)),
+                        const SizedBox(width: 8),
+                        Expanded(child: _input("pH", phCtrl)),
+                        const SizedBox(width: 8),
+                        Expanded(child: _input("Độ đục", turbidityCtrl)),
                       ],
                     ),
 
                     const SizedBox(height: 10),
 
-                    const Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text("Ghi chú:"),
-                    ),
-                    const SizedBox(height: 6),
-
-                    Container(
-                      height: 90,
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.grey[100],
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: Colors.grey.shade300),
-                      ),
-                      child: const Text(
-                        "Phát hiện rác thải và tảo phát triển mạnh. Nước có màu đục",
-                        style: TextStyle(fontSize: 13),
+                    _input(
+                      "Ghi chú",
+                      TextEditingController(
+                        text: "Phát hiện rác thải và nước đục",
                       ),
                     ),
 
@@ -162,28 +207,23 @@ class WaterSourceReviewScreen extends StatelessWidget {
                     SizedBox(
                       width: 200,
                       child: ElevatedButton(
+                        onPressed: canSubmit
+                            ? () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const WaterResultScreen(),
+                                  ),
+                                );
+                              }
+                            : null,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF2D8CF0),
                           padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
                         ),
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const WaterResultScreen(),
-                            ),
-                          );
-                        },
                         child: const Text(
                           "GỬI",
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
+                          style: TextStyle(color: Colors.white),
                         ),
                       ),
                     ),
@@ -198,28 +238,20 @@ class WaterSourceReviewScreen extends StatelessWidget {
   }
 
   // ===== BOX =====
-  Widget _box({required String title, required Widget child}) {
+  Widget _box(String title, Widget child) {
     return Container(
-      height: 130,
+      height: 140,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.grey[100],
+        color: Colors.white,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 6,
-            offset: const Offset(0, 3),
-          ),
+          BoxShadow(blurRadius: 6, color: Colors.black.withOpacity(0.05)),
         ],
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-          ),
+          Text(title, style: const TextStyle(fontSize: 11)),
           const SizedBox(height: 10),
           Expanded(child: Center(child: child)),
         ],
@@ -228,22 +260,19 @@ class WaterSourceReviewScreen extends StatelessWidget {
   }
 
   // ===== INPUT =====
-  Widget _input(String label, String value) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(fontSize: 13)),
-        const SizedBox(height: 6),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-          decoration: BoxDecoration(
-            color: Colors.grey[100],
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.grey.shade300),
-          ),
-          child: Text(value, style: const TextStyle(fontSize: 13)),
+  Widget _input(String label, TextEditingController ctrl) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: TextField(
+        controller: ctrl,
+        onChanged: (_) => setState(() {}),
+        decoration: InputDecoration(
+          labelText: label,
+          filled: true,
+          fillColor: Colors.white,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
         ),
-      ],
+      ),
     );
   }
 }

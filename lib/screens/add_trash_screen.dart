@@ -1,4 +1,4 @@
-//DONE
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 
@@ -16,6 +16,68 @@ class _AddTrashScreenState extends State<AddTrashScreen> {
   final TextEditingController noteController = TextEditingController();
 
   String selectedType = "Nhựa -PET";
+  String selectedLocation = "Nguyễn Văn Linh";
+
+  bool isValid = false;
+  bool isLoading = false;
+
+  final locations = [
+    "Nguyễn Văn Linh",
+    "Hải Châu",
+    "Sơn Trà",
+    "Ngũ Hành Sơn",
+    "Liên Chiểu",
+    "Cẩm Lệ",
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    amountController.addListener(_validate);
+  }
+
+  void _validate() {
+    final value = double.tryParse(amountController.text);
+    setState(() {
+      isValid = value != null && value > 0;
+    });
+  }
+
+  // ===== AI GỢI Ý =====
+  void _autoDetectType(String text) {
+    if (text.toLowerCase().contains("lon")) {
+      setState(() => selectedType = "Kim loại");
+    } else if (text.toLowerCase().contains("giấy")) {
+      setState(() => selectedType = "Giấy");
+    } else if (text.toLowerCase().contains("rau")) {
+      setState(() => selectedType = "Hữu cơ");
+    }
+  }
+
+  Future<void> _submit() async {
+    if (!isValid) return;
+
+    setState(() => isLoading = true);
+
+    await Future.delayed(const Duration(seconds: 1));
+
+    double amount = double.tryParse(amountController.text) ?? 0;
+
+    if (!mounted) return;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => StatsScreen(
+          nhua: selectedType.contains("Nhựa") ? amount : null,
+          kimLoai: selectedType == "Kim loại" ? amount : null,
+          giay: selectedType == "Giấy" ? amount : null,
+          huuCo: selectedType == "Hữu cơ" ? amount : null,
+        ),
+      ),
+    );
+    setState(() => isLoading = false);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +87,7 @@ class _AddTrashScreenState extends State<AddTrashScreen> {
       appBar: AppBar(
         backgroundColor: const Color(0xFF2D8CF0),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
@@ -63,13 +125,22 @@ class _AddTrashScreenState extends State<AddTrashScreen> {
             Row(
               children: [
                 Expanded(
-                  child: _buildBox(
-                    child: TextField(
-                      controller: amountController,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        hintText: "1.5",
-                        border: InputBorder.none,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: isValid ? Colors.green : Colors.red,
+                      ),
+                    ),
+                    child: _buildBox(
+                      child: TextField(
+                        controller: amountController,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(
+                          hintText: "1.5",
+                          border: InputBorder.none,
+                        ),
                       ),
                     ),
                   ),
@@ -90,9 +161,27 @@ class _AddTrashScreenState extends State<AddTrashScreen> {
 
             const SizedBox(height: 16),
 
-            // ===== ĐỊA ĐIỂM =====
+            // ===== ĐỊA ĐIỂM (UPGRADE) =====
             _buildLabel("Địa điểm"),
-            _buildBox(child: const Text("Trạm thu gom Nguyễn Văn Linh")),
+            _buildBox(
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  value: selectedLocation,
+                  isExpanded: true,
+                  items: locations
+                      .map(
+                        (e) => DropdownMenuItem(
+                          value: e,
+                          child: Text("Trạm thu gom $e"),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (value) {
+                    setState(() => selectedLocation = value!);
+                  },
+                ),
+              ),
+            ),
 
             const SizedBox(height: 16),
 
@@ -102,6 +191,7 @@ class _AddTrashScreenState extends State<AddTrashScreen> {
               height: 100,
               child: TextField(
                 controller: noteController,
+                onChanged: _autoDetectType,
                 maxLines: null,
                 decoration: const InputDecoration(
                   hintText: "Chai nước đã được rửa sạch",
@@ -116,33 +206,22 @@ class _AddTrashScreenState extends State<AddTrashScreen> {
             SizedBox(
               width: double.infinity,
               height: 70,
-
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF2D8CF0),
+                  backgroundColor: isValid
+                      ? const Color(0xFF2D8CF0)
+                      : Colors.grey,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                onPressed: () {
-                  double amount = double.tryParse(amountController.text) ?? 0;
-
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => StatsScreen(
-                        nhua: selectedType.contains("Nhựa") ? amount : 0,
-                        kimLoai: selectedType == "Kim loại" ? amount : 0,
-                        giay: selectedType == "Giấy" ? amount : 0,
-                        huuCo: selectedType == "Hữu cơ" ? amount : 0,
+                onPressed: isValid && !isLoading ? _submit : null,
+                child: isLoading
+                    ? const CircularProgressIndicator(color: Colors.white)
+                    : const Text(
+                        "Lưu thông tin",
+                        style: TextStyle(color: Colors.white),
                       ),
-                    ),
-                  );
-                },
-                child: const Text(
-                  "Lưu thông tin",
-                  style: TextStyle(color: Colors.white),
-                ),
               ),
             ),
           ],
@@ -151,7 +230,6 @@ class _AddTrashScreenState extends State<AddTrashScreen> {
     );
   }
 
-  // ===== UI HELPERS =====
   Widget _buildLabel(String text) {
     return Align(
       alignment: Alignment.centerLeft,

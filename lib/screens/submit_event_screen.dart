@@ -1,8 +1,60 @@
-//DONE
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
-class SubmitEventScreen extends StatelessWidget {
+class SubmitEventScreen extends StatefulWidget {
   const SubmitEventScreen({super.key});
+
+  @override
+  State<SubmitEventScreen> createState() => _SubmitEventScreenState();
+}
+
+class _SubmitEventScreenState extends State<SubmitEventScreen> {
+  final nameController = TextEditingController();
+  final addressController = TextEditingController();
+  final descController = TextEditingController();
+
+  bool isValid = false;
+  bool isLoading = false;
+  bool pickedImage = false;
+
+  @override
+  void initState() {
+    super.initState();
+    nameController.addListener(_validate);
+    descController.addListener(_validate);
+
+    // 🔥 fake auto fill
+    Future.delayed(const Duration(milliseconds: 500), () {
+      nameController.text = "Nguyễn Văn A";
+      addressController.text = "Đà Nẵng";
+    });
+  }
+
+  void _validate() {
+    setState(() {
+      isValid =
+          nameController.text.isNotEmpty && descController.text.isNotEmpty;
+    });
+  }
+
+  Future<void> _submit() async {
+    if (!isValid) return;
+
+    setState(() => isLoading = true);
+
+    await Future.delayed(const Duration(seconds: 2));
+
+    if (!mounted) return;
+
+    setState(() => isLoading = false);
+
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text("Gửi bài thành công 🎉")));
+
+    Navigator.pop(context);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -11,7 +63,7 @@ class SubmitEventScreen extends StatelessWidget {
 
       body: Column(
         children: [
-          // 🔥 HEADER
+          // ===== HEADER =====
           Stack(
             children: [
               ClipRRect(
@@ -25,7 +77,6 @@ class SubmitEventScreen extends StatelessWidget {
                   fit: BoxFit.cover,
                 ),
               ),
-
               SafeArea(
                 child: Row(
                   children: [
@@ -53,20 +104,19 @@ class SubmitEventScreen extends StatelessWidget {
 
           const SizedBox(height: 16),
 
-          // 🔥 CONTENT
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
-                  // 🔥 USER INFO
+                  // ===== USER =====
                   Row(
-                    children: [
-                      const CircleAvatar(radius: 24),
-                      const SizedBox(width: 20),
+                    children: const [
+                      CircleAvatar(radius: 24),
+                      SizedBox(width: 20),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
+                        children: [
                           Text(
                             "0812345xxx",
                             style: TextStyle(
@@ -88,17 +138,18 @@ class SubmitEventScreen extends StatelessWidget {
 
                   const SizedBox(height: 16),
 
-                  // 🔥 INPUT
-                  _input("Họ và tên"),
-                  _input("Địa chỉ"),
-
-                  _input("Mô tả về tác phẩm của bạn", maxLines: 10),
+                  // ===== INPUT =====
+                  _input("Họ và tên", nameController),
+                  _input("Địa chỉ", addressController),
+                  _input("Mô tả", descController, maxLines: 6),
 
                   const SizedBox(height: 12),
 
-                  // 🔥 BUTTON CHỌN ẢNH
-                  Align(
-                    alignment: Alignment.centerLeft,
+                  // ===== IMAGE PICK =====
+                  GestureDetector(
+                    onTap: () {
+                      setState(() => pickedImage = true);
+                    },
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
@@ -108,35 +159,51 @@ class SubmitEventScreen extends StatelessWidget {
                         color: Colors.grey[300],
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.image),
-                          SizedBox(width: 6),
-                          Text("Chọn ảnh"),
+                          const Icon(Icons.image),
+                          const SizedBox(width: 6),
+                          Text(pickedImage ? "Đã chọn ảnh" : "Chọn ảnh"),
                         ],
                       ),
                     ),
                   ),
 
+                  if (pickedImage)
+                    Container(
+                      margin: const EdgeInsets.only(top: 10),
+                      height: 120,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        color: Colors.grey[400],
+                      ),
+                      child: const Center(child: Text("Preview ảnh")),
+                    ),
+
                   const SizedBox(height: 40),
 
-                  // 🔥 SUBMIT
+                  // ===== SUBMIT =====
                   SizedBox(
                     width: double.infinity,
                     height: 55,
                     child: ElevatedButton(
-                      onPressed: () {},
+                      onPressed: isValid && !isLoading ? _submit : null,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF7B4A2F),
+                        backgroundColor: isValid
+                            ? const Color(0xFF7B4A2F)
+                            : Colors.grey,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text(
-                        "Gửi",
-                        style: TextStyle(color: Colors.white),
-                      ),
+                      child: isLoading
+                          ? const CircularProgressIndicator(color: Colors.white)
+                          : const Text(
+                              "Gửi",
+                              style: TextStyle(color: Colors.white),
+                            ),
                     ),
                   ),
                 ],
@@ -148,11 +215,16 @@ class SubmitEventScreen extends StatelessWidget {
     );
   }
 
-  // 🔥 INPUT WIDGET
-  Widget _input(String hint, {int maxLines = 1}) {
+  // ===== INPUT =====
+  Widget _input(
+    String hint,
+    TextEditingController controller, {
+    int maxLines = 1,
+  }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       child: TextField(
+        controller: controller,
         maxLines: maxLines,
         decoration: InputDecoration(
           hintText: hint,
