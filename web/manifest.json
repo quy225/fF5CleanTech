@@ -1,6 +1,6 @@
 {
-    "name": "nguon_nuoc_sach",
-    "short_name": "nguon_nuoc_sach",
+    "name": "SmartWaterCare",
+    "short_name": "SmartWaterCare",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
